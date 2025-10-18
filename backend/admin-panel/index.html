@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم Magic Idea</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --sidebar-width: 250px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        body {
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+        .sidebar-header h2 {
+            color: var(--primary);
+        }
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        .menu-item {
+            padding: 0.8rem 1.5rem;
+            color: #d1d5db;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: right;
+        }
+        .menu-item:hover, .menu-item.active {
+            background: #374151;
+            color: white;
+            border-right: 3px solid var(--primary);
+        }
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 1rem;
+            width: calc(100% - var(--sidebar-width));
+        }
+        .header {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+        .stat-card.success { border-left-color: var(--success); }
+        .stat-card.warning { border-left-color: var(--warning); }
+        .stat-card.danger { border-left-color: var(--danger); }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .stat-title {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-body {
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        .btn-sm {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.85rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f8fafc;
+        }
+        .login-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-primary { background: #dbeafe; color: #1e40af; }
+        .status-pending { color: var(--warning); }
+        .status-confirmed { color: var(--primary); }
+        .status-shipped { color: var(--success); }
+        .status-delivered { color: var(--success); font-weight: bold; }
+        .status-cancelled { color: var(--danger); }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .section {
+            display: block;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+        .notification.warning { background: var(--warning); }
+        .notification.info { background: var(--primary); }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-right: 0;
+                width: 100%;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-body {
+                padding: 1rem;
+            }
+            table {
+                font-size: 0.9rem;
+            }
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .filters-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .order-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .order-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .history-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 0.5rem;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        /* تنسيقات جديدة للصورة */
+        #imagePreview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- الإشعارات -->
+    <div id="globalNotification" class="notification hidden"></div>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">
+                <i class="fas fa-magic"></i> لوحة التحكم
+            </h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- الواجهة الرئيسية -->
+    <div id="mainApp" class="container hidden">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-magic"></i> Magic Idea</h2>
+                <small>لوحة التحكم</small>
+            </div>
+            <div class="sidebar-menu">
+                <button class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+                </button>
+                <button class="menu-item" data-section="products">
+                    <i class="fas fa-box"></i> إدارة المنتجات
+                </button>
+                <button class="menu-item" data-section="orders">
+                    <i class="fas fa-shopping-cart"></i> إدارة الطلبات
+                </button>
+                <button class="menu-item" data-section="messages">
+                    <i class="fas fa-envelope"></i> رسائل العملاء
+                </button>
+                <button class="menu-item" data-section="users">
+                    <i class="fas fa-users"></i> إدارة المستخدمين
+                </button>
+                <button class="menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </div>
+        <div class="main-content">
+            <!-- قسم الإحصائيات -->
+            <div id="dashboardSection" class="section">
+                <div class="header">
+                    <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h2>
+                    <div id="adminInfo" style="color: #6b7280;"></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="productsCount">0</div>
+                        <div class="stat-title">المنتجات</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-number" id="ordersCount">0</div>
+                        <div class="stat-title">الطلبات</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-number" id="totalSales">0 ر.س</div>
+                        <div class="stat-title">إجمالي المبيعات</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-number" id="pendingOrders">0</div>
+                        <div class="stat-title">طلبات قيد الانتظار</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="newMessages">0</div>
+                        <div class="stat-title">رسائل جديدة</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-number" id="registeredUsers">0</div>
+                        <div class="stat-title">مستخدمين مسجلين</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>أحدث الطلبات</h3>
+                        <button class="btn btn-primary btn-sm" onclick="loadRecentOrders()">
+                            <i class="fas fa-sync-alt"></i> تحديث
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table id="recentOrdersTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>أحدث رسائل العملاء</h3>
+                        <button class="btn btn-primary btn-sm" onclick="loadRecentMessages()">
+                            <i class="fas fa-sync-alt"></i> تحديث
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table id="recentMessagesTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الرسالة</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- قسم المنتجات -->
+            <div id="productsSection" class="section hidden">
+                <div class="header">
+                    <h2><i class="fas fa-box"></i> إدارة المنتجات</h2>
+                    <button class="btn btn-primary" onclick="showProductForm()">
+                        <i class="fas fa-plus"></i> إضافة منتج
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>الاسم</th>
+                                    <th>السعر</th>
+                                    <th>الفئة</th>
+                                    <th>المخزون</th>
+                                    <th>مميز</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- قسم الطلبات -->
+            <div id="ordersSection" class="section hidden">
+                <div class="header">
+                    <h2><i class="fas fa-shopping-cart"></i> إدارة الطلبات</h2>
+                    <button class="btn btn-primary" onclick="loadOrders()">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>فلترة بالحالة:</label>
+                        <select id="statusFilter" onchange="filterOrders()">
+                            <option value="all">جميع الطلبات</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="confirmed">تم التأكيد</option>
+                            <option value="shipped">تم الشحن</option>
+                            <option value="delivered">تم التوصيل</option>
+                            <option value="cancelled">ملغى</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>البحث:</label>
+                        <input type="text" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل..." 
+                               onkeyup="searchOrders()" style="width: 300px;">
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <table id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>الهاتف</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- قسم رسائل العملاء -->
+            <div id="messagesSection" class="section hidden">
+                <div class="header">
+                    <h2><i class="fas fa-envelope"></i> رسائل العملاء</h2>
+                    <button class="btn btn-primary" onclick="loadMessages()">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <table id="messagesTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الهاتف</th>
+                                    <th>الرسالة</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- قسم المستخدمين -->
+            <div id="usersSection" class="section hidden">
+                <div class="header">
+                    <h2><i class="fas fa-users"></i> إدارة المستخدمين</h2>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الهاتف</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>عدد الطلبات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- نموذج إضافة/تعديل منتج -->
+    <div id="productModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3 id="productModalTitle">إضافة منتج جديد</h3>
+                <button class="btn btn-danger btn-sm" onclick="hideProductForm()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <form id="productForm" enctype="multipart/form-data">
+                    <input type="hidden" id="productId">
+                    <div class="form-group">
+                        <label>اسم المنتج</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر (ر.س)</label>
+                        <input type="number" id="productPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الفئة</label>
+                        <select id="productCategory" required>
+                            <option value="clothing">ملابس</option>
+                            <option value="accessories">إكسسوارات</option>
+                            <option value="toys">ألعاب</option>
+                            <option value="gifts">هدايا</option>
+                        </select>
+                    </div>
+                    <!-- ✅ تم الاستبدال: رابط الصورة → رفع ملف -->
+                    <div class="form-group">
+                        <label>الصورة</label>
+                        <input type="file" id="productImageFile" accept="image/*" required>
+                        <div id="imagePreview"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>المخزون</label>
+                        <input type="number" id="productStock" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productFeatured"> منتج مميز
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> حفظ المنتج
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- نموذج تفاصيل الطلب -->
+    <div id="orderModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3 id="orderModalTitle">تفاصيل الطلب #<span id="orderNumber"></span></h3>
+                <button class="btn btn-danger btn-sm" onclick="hideOrderModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="orderDetails"></div>
+            </div>
+        </div>
+    </div>
+    <!-- نموذج تحديث حالة الطلب -->
+    <div id="orderStatusModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3>تحديث حالة الطلب #<span id="statusOrderNumber"></span></h3>
+                <button class="btn btn-danger btn-sm" onclick="hideOrderStatusModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <form id="orderStatusForm">
+                    <input type="hidden" id="statusOrderId">
+                    <div class="form-group">
+                        <label>الحالة الحالية</label>
+                        <input type="text" id="currentStatus" readonly style="background: #f8fafc;">
+                    </div>
+                    <div class="form-group">
+                        <label>الحالة الجديدة</label>
+                        <select id="newOrderStatus" required>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="confirmed">تم التأكيد</option>
+                            <option value="shipped">تم الشحن</option>
+                            <option value="delivered">تم التوصيل</option>
+                            <option value="cancelled">ملغى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات (اختياري)</label>
+                        <textarea id="statusNotes" rows="3" placeholder="أضف ملاحظات عن تغيير الحالة..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> تحديث الحالة
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- نموذج الرد على الرسالة -->
+    <div id="messageReplyModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3>الرد على الرسالة</h3>
+                <button class="btn btn-danger btn-sm" onclick="hideMessageReplyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="messageDetails"></div>
+                <form id="messageReplyForm">
+                    <input type="hidden" id="replyMessageId">
+                    <div class="form-group">
+                        <label>نص الرد</label>
+                        <textarea id="replyText" rows="4" placeholder="اكتب ردك هنا..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">إرسال الرد</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentToken = '';
+        let currentAdmin = null;
+        const API_BASE = 'http://localhost:5000/api';
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('globalNotification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.remove('hidden');
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 4000);
+        }
+
+        function getAuthHeaders() {
+            if (!currentToken) {
+                const savedToken = localStorage.getItem('adminToken');
+                if (savedToken) {
+                    currentToken = savedToken;
+                } else {
+                    handleAuthError();
+                    return null;
+                }
+            }
+            return {
+                'Authorization': `Bearer ${currentToken}`
+            };
+        }
+
+        function handleAuthError() {
+            showNotification('انتهت جلسة العمل، يرجى تسجيل الدخول مرة أخرى', 'error');
+            logout();
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (!username || !password) {
+                showNotification('يرجى إدخال اسم المستخدم وكلمة المرور', 'error');
+                return;
+            }
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="spinner"></div> جاري تسجيل الدخول...';
+            submitBtn.disabled = true;
+            try {
+                const response = await fetch(API_BASE + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username.trim(), password: password.trim() })
+                });
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `خطأ في الخادم: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success && data.token) {
+                    currentToken = data.token;
+                    currentAdmin = data.admin || { username: username };
+                    localStorage.setItem('adminToken', currentToken);
+                    localStorage.setItem('adminData', JSON.stringify(currentAdmin));
+                    localStorage.setItem('loginTime', new Date().toISOString());
+                    showMainApp();
+                    loadDashboard();
+                    showNotification('تم تسجيل الدخول بنجاح', 'success');
+                } else {
+                    showNotification(data.error || 'اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification(error.message || 'خطأ في الاتصال بالخادم', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        function checkAuth() {
+            const savedToken = localStorage.getItem('adminToken');
+            const savedAdmin = localStorage.getItem('adminData');
+            const loginTime = localStorage.getItem('loginTime');
+            if (savedToken && savedAdmin && loginTime) {
+                const loginDate = new Date(loginTime);
+                const now = new Date();
+                const hoursDiff = (now - loginDate) / (1000 * 60 * 60);
+                if (hoursDiff < 24) {
+                    currentToken = savedToken;
+                    currentAdmin = JSON.parse(savedAdmin);
+                    fetch(API_BASE + '/stats', {
+                        headers: { 'Authorization': `Bearer ${currentToken}` }
+                    })
+                    .then(response => response.ok ? response.json() : Promise.reject())
+                    .then(data => {
+                        if (data.success) {
+                            showMainApp();
+                            loadDashboard();
+                        } else throw new Error();
+                    })
+                    .catch(() => handleAuthError());
+                } else {
+                    showNotification('انتهت جلسة العمل، يرجى تسجيل الدخول مرة أخرى', 'warning');
+                    logout();
+                }
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            if (currentAdmin) {
+                document.getElementById('adminInfo').textContent = `مرحباً، ${currentAdmin.username}`;
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        function logout() {
+            currentToken = '';
+            currentAdmin = null;
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminData');
+            localStorage.removeItem('loginTime');
+            showLoginScreen();
+        }
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.section').forEach(section => section.classList.add('hidden'));
+                document.getElementById(this.dataset.section + 'Section').classList.remove('hidden');
+                switch(this.dataset.section) {
+                    case 'dashboard': loadDashboard(); break;
+                    case 'products': loadProducts(); break;
+                    case 'orders': loadOrders(); break;
+                    case 'messages': loadMessages(); break;
+                    case 'users': loadUsers(); break;
+                }
+            });
+        });
+
+        async function loadDashboard() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/stats', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('productsCount').textContent = stats.productsCount || 0;
+                    document.getElementById('ordersCount').textContent = stats.ordersCount || 0;
+                    document.getElementById('totalSales').textContent = (stats.totalSales || 0) + ' ر.س';
+                    document.getElementById('pendingOrders').textContent = stats.pendingOrders || 0;
+                    document.getElementById('newMessages').textContent = stats.newMessages || 0;
+                    document.getElementById('registeredUsers').textContent = stats.registeredUsers || 0;
+                    await loadRecentOrders();
+                    await loadRecentMessages();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showNotification('خطأ في تحميل الإحصائيات', 'error');
+            }
+        }
+
+        async function loadRecentOrders() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/orders?limit=5', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                const tbody = document.getElementById('recentOrdersTable').querySelector('tbody');
+                if (data.success && data.orders && data.orders.length > 0) {
+                    tbody.innerHTML = data.orders.map(order => `
+                        <tr>
+                            <td><strong>${order.order_number}</strong></td>
+                            <td>${order.user_name}</td>
+                            <td>${order.total_amount} ر.س</td>
+                            <td><span class="badge ${getStatusBadgeClass(order.status)}">${getStatusText(order.status)}</span></td>
+                            <td>${new Date(order.created_at).toLocaleDateString('ar-EG')}</td>
+                            <td><button class="btn btn-primary btn-sm" onclick="viewOrder(${order.id})"><i class="fas fa-eye"></i></button></td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد طلبات</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading recent orders:', error);
+            }
+        }
+
+        async function loadRecentMessages() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/messages/contact?limit=5', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                const tbody = document.getElementById('recentMessagesTable').querySelector('tbody');
+                if (data.success && data.messages && data.messages.length > 0) {
+                    tbody.innerHTML = data.messages.map(message => `
+                        <tr>
+                            <td>${message.name}</td>
+                            <td>${message.email}</td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${message.message}</td>
+                            <td><span class="badge ${message.status === 'new' ? 'badge-warning' : message.status === 'replied' ? 'badge-success' : 'badge-danger'}">${getMessageStatusText(message.status)}</span></td>
+                            <td>${new Date(message.created_at).toLocaleDateString('ar-EG')}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="viewMessage(${message.id})"><i class="fas fa-eye"></i></button>
+                                ${message.status !== 'replied' ? `<button class="btn btn-success btn-sm" onclick="replyToMessage(${message.id})"><i class="fas fa-reply"></i></button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد رسائل</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading recent messages:', error);
+            }
+        }
+
+        // ✅ تحميل المنتجات مع الصور
+        async function loadProducts() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/products', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('productsTable').querySelector('tbody');
+                    if (data.products && data.products.length > 0) {
+                        tbody.innerHTML = data.products.map(product => `
+                            <tr>
+                                <td><img src="${product.image_url}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px;"></td>
+                                <td>${product.name}</td>
+                                <td>${product.price} ر.س</td>
+                                <td>${getCategoryName(product.category)}</td>
+                                <td>${product.stock || 0}</td>
+                                <td><span class="badge ${product.featured ? 'badge-success' : 'badge-info'}">${product.featured ? 'نعم' : 'لا'}</span></td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد منتجات</td></tr>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                showNotification('خطأ في تحميل المنتجات', 'error');
+            }
+        }
+
+        // ✅ رفع الصورة وحفظ المنتج
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const headers = getAuthHeaders();
+            if (!headers) return;
+
+            const formData = new FormData();
+            const productId = document.getElementById('productId').value;
+
+            formData.append('name', document.getElementById('productName').value);
+            formData.append('price', document.getElementById('productPrice').value);
+            formData.append('category', document.getElementById('productCategory').value);
+            formData.append('description', document.getElementById('productDescription').value);
+            formData.append('stock', document.getElementById('productStock').value);
+            formData.append('featured', document.getElementById('productFeatured').checked);
+
+            const fileInput = document.getElementById('productImageFile');
+            if (fileInput.files[0]) {
+                formData.append('image', fileInput.files[0]);
+            }
+
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="spinner"></div> جاري الحفظ...';
+            submitBtn.disabled = true;
+
+            try {
+                const url = productId ? `${API_BASE}/products/${productId}` : `${API_BASE}/products`;
+                const method = productId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Authorization': headers.Authorization },
+                    body: formData
+                });
+
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    showNotification(productId ? 'تم تحديث المنتج بنجاح' : 'تم إضافة المنتج بنجاح', 'success');
+                    hideProductForm();
+                    loadProducts();
+                    loadDashboard();
+                } else {
+                    showNotification(data.error || 'خطأ في حفظ المنتج', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('خطأ في الاتصال بالخادم', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ✅ معاينة الصورة
+        document.getElementById('productImageFile').addEventListener('change', function(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    preview.innerHTML = `<img src="${ev.target.result}" alt="معاينة الصورة">`;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        // ✅ تحميل بيانات المنتج للتعديل
+        async function editProduct(productId) {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+
+                const response = await fetch(`${API_BASE}/products/${productId}`, {
+                    headers: headers
+                });
+
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    const product = data.product;
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productCategory').value = product.category;
+                    document.getElementById('productDescription').value = product.description || '';
+                    document.getElementById('productStock').value = product.stock || 10;
+                    document.getElementById('productFeatured').checked = product.featured;
+
+                    document.getElementById('imagePreview').innerHTML = '';
+                    if (product.image_url) {
+                        document.getElementById('imagePreview').innerHTML = 
+                            `<img src="${product.image_url}" alt="${product.name}">`;
+                    }
+
+                    showProductForm();
+                    document.getElementById('productModalTitle').textContent = 'تعديل المنتج';
+                }
+            } catch (error) {
+                console.error('Error loading product:', error);
+                showNotification('خطأ في تحميل بيانات المنتج', 'error');
+            }
+        }
+
+        // ✅ حذف المنتج
+        async function deleteProduct(productId) {
+            if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+
+                const response = await fetch(`${API_BASE}/products/${productId}`, {
+                    method: 'DELETE',
+                    headers: headers
+                });
+
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('تم حذف المنتج بنجاح', 'success');
+                    loadProducts();
+                    loadDashboard();
+                } else {
+                    showNotification(data.error || 'خطأ في حذف المنتج', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                showNotification('خطأ في حذف المنتج', 'error');
+            }
+        }
+
+        // ✅ تحميل الطلبات
+        async function loadOrders() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/orders', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('ordersTable').querySelector('tbody');
+                    if (data.orders && data.orders.length > 0) {
+                        tbody.innerHTML = data.orders.map(order => `
+                            <tr data-status="${order.status}" data-search="${order.order_number} ${order.user_name}">
+                                <td><strong>${order.order_number}</strong></td>
+                                <td>${order.user_name}</td>
+                                <td>${order.user_phone}</td>
+                                <td>${order.total_amount} ر.س</td>
+                                <td><span class="badge ${getStatusBadgeClass(order.status)}">${getStatusText(order.status)}</span></td>
+                                <td>${new Date(order.created_at).toLocaleDateString('ar-EG')}</td>
+                                <td>
+                                    <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+                                        <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.id})" title="عرض التفاصيل"><i class="fas fa-eye"></i></button>
+                                        <button class="btn btn-success btn-sm" onclick="showStatusModal(${order.id}, '${order.order_number}', '${order.status}')" title="تغيير الحالة"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-info btn-sm" onclick="sendOrderMessage(${order.id})" title="إرسال رسالة"><i class="fas fa-envelope"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد طلبات</td></tr>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showNotification('خطأ في تحميل الطلبات', 'error');
+            }
+        }
+
+        // ✅ عرض تفاصيل الطلب
+        async function viewOrder(orderId) {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/orders/' + orderId, { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    displayOrderDetails(data.order);
+                } else {
+                    showNotification(data.error || 'خطأ في جلب تفاصيل الطلب', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading order details:', error);
+                showNotification('خطأ في تحميل تفاصيل الطلب', 'error');
+            }
+        }
+
+        function displayOrderDetails(order) {
+            document.getElementById('orderNumber').textContent = order.order_number;
+            const itemsHTML = order.items && order.items.length > 0 
+                ? order.items.map(item => `
+                    <tr>
+                        <td>${item.product_name}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.product_price} ر.س</td>
+                        <td>${(item.quantity * item.product_price).toFixed(2)} ر.س</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="4" style="text-align: center;">لا توجد عناصر</td></tr>';
+
+            const historyHTML = order.history && order.history.length > 0
+                ? order.history.map(history => `
+                    <div class="history-item">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <small>${new Date(history.changed_at).toLocaleString('ar-EG')}</small>
+                            <small>بواسطة: ${history.changed_by}</small>
+                        </div>
+                        <div>${getStatusText(history.old_status || 'none')} → <strong>${getStatusText(history.new_status)}</strong></div>
+                        ${history.notes ? `<div style="color: #6b7280; font-size: 0.9rem; margin-top: 0.3rem;">${history.notes}</div>` : ''}
+                    </div>
+                `).join('')
+                : '<div style="text-align: center; padding: 1rem; color: #6b7280;">لا توجد سجلات</div>';
+
+            document.getElementById('orderDetails').innerHTML = `
+                <div class="order-details-grid">
+                    <div>
+                        <h4>معلومات العميل</h4>
+                        <p><strong>الاسم:</strong> ${order.user_name}</p>
+                        <p><strong>الهاتف:</strong> ${order.user_phone}</p>
+                        <p><strong>العنوان:</strong> ${order.user_address}</p>
+                        <p><strong>المدينة:</strong> ${order.city}</p>
+                        ${order.customer_name ? `<p><strong>حساب مسجل:</strong> ${order.customer_name}</p>` : ''}
+                    </div>
+                    <div>
+                        <h4>معلومات الطلب</h4>
+                        <p><strong>رقم الطلب:</strong> ${order.order_number}</p>
+                        <p><strong>طريقة الدفع:</strong> ${getPaymentMethodText(order.payment_method)}</p>
+                        <p><strong>الحالة:</strong> <span class="badge ${getStatusBadgeClass(order.status)}">${getStatusText(order.status)}</span></p>
+                        <p><strong>التاريخ:</strong> ${new Date(order.created_at).toLocaleString('ar-EG')}</p>
+                        <p><strong>المبلغ الإجمالي:</strong> <strong>${order.total_amount} ر.س</strong></p>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <h4>عناصر الطلب (${order.items ? order.items.length : 0})</h4>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                        <thead><tr style="background: #f8fafc;">
+                            <th style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: right;">المنتج</th>
+                            <th style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: right;">الكمية</th>
+                            <th style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: right;">سعر الوحدة</th>
+                            <th style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: right;">المجموع</th>
+                        </tr></thead>
+                        <tbody>${itemsHTML}</tbody>
+                        <tfoot><tr style="background: #f8fafc;">
+                            <td colspan="3" style="padding: 0.75rem; text-align: left; border-top: 2px solid #e5e7eb;"><strong>الإجمالي:</strong></td>
+                            <td style="padding: 0.75rem; border-top: 2px solid #e5e7eb;"><strong>${order.total_amount} ر.س</strong></td>
+                        </tr></tfoot>
+                    </table>
+                </div>
+                <div><h4>سجل حالة الطلب</h4>
+                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; padding: 1rem;">${historyHTML}</div>
+                </div>
+            `;
+            document.getElementById('orderModal').classList.remove('hidden');
+        }
+
+        function hideOrderModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+        }
+
+        function showStatusModal(orderId, orderNumber, currentStatus) {
+            document.getElementById('statusOrderId').value = orderId;
+            document.getElementById('statusOrderNumber').textContent = orderNumber;
+            document.getElementById('currentStatus').value = getStatusText(currentStatus);
+            document.getElementById('newOrderStatus').value = currentStatus;
+            document.getElementById('statusNotes').value = '';
+            document.getElementById('orderStatusModal').classList.remove('hidden');
+        }
+
+        function hideOrderStatusModal() {
+            document.getElementById('orderStatusModal').classList.add('hidden');
+        }
+
+        document.getElementById('orderStatusForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const orderId = document.getElementById('statusOrderId').value;
+            const status = document.getElementById('newOrderStatus').value;
+            const notes = document.getElementById('statusNotes').value;
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="spinner"></div> جاري التحديث...';
+            submitBtn.disabled = true;
+            try {
+                const response = await fetch(API_BASE + '/orders/' + orderId + '/status', {
+                    method: 'PUT',
+                    headers: headers,
+                    body: JSON.stringify({ status, notes })
+                });
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('تم تحديث حالة الطلب بنجاح', 'success');
+                    hideOrderStatusModal();
+                    loadOrders();
+                    loadDashboard();
+                } else {
+                    showNotification(data.error || 'خطأ في تحديث الحالة', 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في تحديث حالة الطلب', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function sendOrderMessage(orderId) {
+            const message = prompt('أدخل الرسالة التي تريد إرسالها للعميل:');
+            if (!message) return;
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            try {
+                const response = await fetch(API_BASE + '/orders/' + orderId + '/notifications', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({ message })
+                });
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('تم إرسال الرسالة بنجاح', 'success');
+                } else {
+                    showNotification(data.error || 'خطأ في إرسال الرسالة', 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في إرسال الرسالة', 'error');
+            }
+        }
+
+        function filterOrders() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('#ordersTable tbody tr');
+            rows.forEach(row => {
+                if (statusFilter === 'all' || row.getAttribute('data-status') === statusFilter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function searchOrders() {
+            const searchTerm = document.getElementById('searchOrders').value.toLowerCase();
+            const rows = document.querySelectorAll('#ordersTable tbody tr');
+            rows.forEach(row => {
+                const searchData = row.getAttribute('data-search').toLowerCase();
+                if (searchData.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function showProductForm(productId = null) {
+            if (productId) {
+                document.getElementById('productModalTitle').textContent = 'تعديل المنتج';
+                document.getElementById('productId').value = productId;
+            } else {
+                document.getElementById('productModalTitle').textContent = 'إضافة منتج جديد';
+                document.getElementById('productForm').reset();
+                document.getElementById('productId').value = '';
+                document.getElementById('imagePreview').innerHTML = '';
+            }
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function hideProductForm() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        // ✅ تحميل الرسائل
+        async function loadMessages() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/messages/contact', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('messagesTable').querySelector('tbody');
+                    if (data.messages && data.messages.length > 0) {
+                        tbody.innerHTML = data.messages.map(message => `
+                            <tr>
+                                <td>${message.name}</td>
+                                <td>${message.email}</td>
+                                <td>${message.phone || '---'}</td>
+                                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${message.message}</td>
+                                <td><span class="badge ${message.status === 'new' ? 'badge-warning' : message.status === 'replied' ? 'badge-success' : 'badge-danger'}">${getMessageStatusText(message.status)}</span></td>
+                                <td>${new Date(message.created_at).toLocaleDateString('ar-EG')}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="viewMessage(${message.id})"><i class="fas fa-eye"></i></button>
+                                    ${message.status !== 'replied' ? `<button class="btn btn-success btn-sm" onclick="replyToMessage(${message.id})"><i class="fas fa-reply"></i></button>` : ''}
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد رسائل</td></tr>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                showNotification('خطأ في تحميل الرسائل', 'error');
+            }
+        }
+
+        // ✅ عرض الرسالة
+        async function viewMessage(messageId) {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/messages/contact/' + messageId, { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success && data.message) {
+                    const message = data.message;
+                    document.getElementById('messageDetails').innerHTML = `
+                        <div style="margin-bottom: 1.5rem;">
+                            <h4>تفاصيل الرسالة</h4>
+                            <p><strong>الاسم:</strong> ${message.name}</p>
+                            <p><strong>البريد الإلكتروني:</strong> ${message.email}</p>
+                            <p><strong>الهاتف:</strong> ${message.phone || '---'}</p>
+                            <p><strong>التاريخ:</strong> ${new Date(message.created_at).toLocaleDateString('ar-EG')}</p>
+                            <p><strong>الرسالة:</strong></p>
+                            <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; margin-top: 0.5rem;">${message.message}</div>
+                        </div>
+                        ${message.admin_reply ? `
+                        <div style="margin-bottom: 1.5rem;">
+                            <h4>رد الإدارة</h4>
+                            <div style="background: #dbeafe; padding: 1rem; border-radius: 8px; margin-top: 0.5rem;">${message.admin_reply}</div>
+                            <p style="margin-top: 0.5rem; color: #6b7280;">${new Date(message.replied_at).toLocaleDateString('ar-EG')}</p>
+                        </div>
+                        ` : ''}
+                    `;
+                    document.getElementById('replyMessageId').value = messageId;
+                    document.getElementById('messageReplyModal').classList.remove('hidden');
+                } else {
+                    showNotification('خطأ في جلب تفاصيل الرسالة', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading message details:', error);
+                showNotification('خطأ في تحميل تفاصيل الرسالة', 'error');
+            }
+        }
+
+        function hideMessageReplyModal() {
+            document.getElementById('messageReplyModal').classList.add('hidden');
+        }
+
+        document.getElementById('messageReplyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageId = document.getElementById('replyMessageId').value;
+            const replyText = document.getElementById('replyText').value;
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="spinner"></div> جاري الإرسال...';
+            submitBtn.disabled = true;
+            try {
+                const response = await fetch(API_BASE + '/messages/contact/' + messageId + '/reply', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({ reply: replyText })
+                });
+                if (response.status === 401) {
+                    handleAuthError();
+                    return;
+                }
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('تم إرسال الرد بنجاح', 'success');
+                    hideMessageReplyModal();
+                    loadMessages();
+                    loadDashboard();
+                } else {
+                    showNotification(data.error || 'خطأ في إرسال الرد', 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في إرسال الرد', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ✅ تحميل المستخدمين
+        async function loadUsers() {
+            try {
+                const headers = getAuthHeaders();
+                if (!headers) return;
+                const response = await fetch(API_BASE + '/users', { headers });
+                if (response.status === 401) { handleAuthError(); return; }
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('usersTable').querySelector('tbody');
+                    if (data.users && data.users.length > 0) {
+                        tbody.innerHTML = data.users.map(user => `
+                            <tr>
+                                <td>${user.name}</td>
+                                <td>${user.email}</td>
+                                <td>${user.phone}</td>
+                                <td>${new Date(user.created_at).toLocaleDateString('ar-EG')}</td>
+                                <td>${user.orders_count || 0}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">لا توجد مستخدمين</td></tr>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showNotification('خطأ في تحميل المستخدمين', 'error');
+            }
+        }
+
+        // دوال مساعدة
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'قيد الانتظار',
+                'confirmed': 'تم التأكيد',
+                'shipped': 'تم الشحن',
+                'delivered': 'تم التوصيل',
+                'cancelled': 'ملغى'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getStatusBadgeClass(status) {
+            const classes = {
+                'pending': 'badge-warning',
+                'confirmed': 'badge-primary',
+                'shipped': 'badge-info',
+                'delivered': 'badge-success',
+                'cancelled': 'badge-danger'
+            };
+            return classes[status] || 'badge-info';
+        }
+
+        function getMessageStatusText(status) {
+            const statusMap = {
+                'new': 'جديدة',
+                'replied': 'تم الرد',
+                'closed': 'مغلقة'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'clothing': 'ملابس',
+                'accessories': 'إكسسوارات',
+                'toys': 'ألعاب',
+                'gifts': 'هدايا'
+            };
+            return categories[category] || category;
+        }
+
+        function getPaymentMethodText(method) {
+            const methods = {
+                'cash': 'الدفع عند الاستلام',
+                'card': 'البطاقة الإئتمانية',
+                'bank': 'التحويل البنكي'
+            };
+            return methods[method] || method;
+        }
+
+        // التهيئة
+        checkAuth();
+        setInterval(() => {
+            if (!document.getElementById('loginScreen').classList.contains('hidden')) return;
+            loadDashboard();
+        }, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Idea - متجر الإبداع والسحر</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo" onclick="showPage('home')">✨ Magic Idea</a>
+            
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="#" onclick="showPage('home')" class="active">الرئيسية</a>
+                <a href="#" onclick="showPage('category-page', 'clothing')">ملابس</a>
+                <a href="#" onclick="showPage('category-page', 'accessories')">إكسسوارات</a>
+                <a href="#" onclick="showPage('category-page', 'toys')">ألعاب</a>
+                <a href="#" onclick="showPage('category-page', 'gifts')">هدايا</a>
+                <a href="#" onclick="showPage('about')">من نحن</a>
+                <a href="#" onclick="showPage('contact')">اتصل بنا</a>
+            </div>
+            
+            <div class="nav-icons">
+                <div class="search-box">
+                    <input type="text" id="global-search" placeholder="ابحث عن منتج...">
+                    <i class="fas fa-search"></i>
+                </div>
+                
+                <!-- ⭐ جديد: أيقونة الإشعارات -->
+                <div class="notification-dropdown">
+                    <a href="#" class="icon-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span id="notification-count" class="notification-badge hidden">0</span>
+                    </a>
+                    <div class="notification-dropdown-content hidden" id="notification-dropdown">
+                        <div class="notification-header">
+                            <h4>الإشعارات</h4>
+                            <a href="#" onclick="showPage('notifications')">عرض الكل</a>
+                        </div>
+                        <div class="notification-list" id="notification-list">
+                            <!-- سيتم تعبئتها بالإشعارات -->
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#" class="icon-btn" onclick="showPage('favorites')">
+                    <i class="far fa-heart"></i>
+                    <span id="favorites-count">0</span>
+                </a>
+                <a href="#" class="icon-btn" onclick="showPage('cart')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count">0</span>
+                </a>
+                
+                <!-- أزرار تسجيل الدخول -->
+                <div class="auth-buttons" id="auth-buttons">
+                    <a href="#" class="btn btn-outline" onclick="showPage('login')">تسجيل الدخول</a>
+                    <a href="#" class="btn btn-primary" onclick="showPage('register')">إنشاء حساب</a>
+                </div>
+                
+                <!-- قائمة المستخدم بعد التسجيل -->
+                <div class="user-menu hidden" id="user-menu">
+                    <span id="user-name">المستخدم</span>
+                    <div class="user-dropdown">
+                        <a href="#" onclick="showPage('profile')">الملف الشخصي</a>
+                        <a href="#" onclick="showPage('orders')">طلباتي</a>
+                        <a href="#" onclick="showPage('my-messages')">رسائلي</a> <!-- ⭐ جديد -->
+                        <a href="#" onclick="showPage('notifications')">إشعاراتي</a> <!-- ⭐ جديد -->
+                        <a href="#" onclick="logoutUser()">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الإشعارات -->
+    <div id="notification" class="notification hidden"></div>
+
+    <!-- الصفحات -->
+    <main>
+        <!-- ⭐ جديد: صفحة الإشعارات -->
+        <section id="notifications" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">إشعاراتي</h2>
+                <div class="notifications-container">
+                    <div class="notifications-header">
+                        <button class="btn btn-light" onclick="markAllNotificationsAsRead()">
+                            <i class="fas fa-check-double"></i> تعيين الكل كمقروء
+                        </button>
+                    </div>
+                    <div id="notifications-list">
+                        <!-- سيتم تعبئتها بالإشعارات -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⭐ جديد: صفحة رسائلي -->
+        <section id="my-messages" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">رسائلي</h2>
+                <div class="messages-container">
+                    <div class="messages-header">
+                        <p>عرض جميع رسائل "اتصل بنا" السابقة والردود عليها</p>
+                    </div>
+                    <div id="messages-list">
+                        <!-- سيتم تعبئتها بالرسائل -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة تسجيل الدخول -->
+        <section id="login" class="page hidden">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2 class="section-title">تسجيل الدخول</h2>
+                        <form id="login-form" class="auth-form">
+                            <div class="form-group">
+                                <input type="email" id="login-email" placeholder="البريد الإلكتروني" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="login-password" placeholder="كلمة المرور" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">تسجيل الدخول</button>
+                        </form>
+                        <div class="auth-links">
+                            <p>ليس لديك حساب؟ <a href="#" onclick="showPage('register')">إنشاء حساب جديد</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة إنشاء حساب -->
+        <section id="register" class="page hidden">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2 class="section-title">إنشاء حساب جديد</h2>
+                        <form id="register-form" class="auth-form">
+                            <div class="form-group">
+                                <input type="text" id="register-name" placeholder="الاسم الكامل" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="register-email" placeholder="البريد الإلكتروني" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="tel" id="register-phone" placeholder="رقم الهاتف" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="register-password" placeholder="كلمة المرور" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="register-confirm-password" placeholder="تأكيد كلمة المرور" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">إنشاء حساب</button>
+                        </form>
+                        <div class="auth-links">
+                            <p>لديك حساب بالفعل؟ <a href="#" onclick="showPage('login')">تسجيل الدخول</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الملف الشخصي -->
+        <section id="profile" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">الملف الشخصي</h2>
+                <div class="profile-container">
+                    <div class="profile-info">
+                        <h3>المعلومات الشخصية</h3>
+                        <form id="profile-form">
+                            <div class="form-group">
+                                <label>الاسم الكامل</label>
+                                <input type="text" id="profile-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>البريد الإلكتروني</label>
+                                <input type="email" id="profile-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف</label>
+                                <input type="tel" id="profile-phone" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                        </form>
+                    </div>
+                    <div class="profile-orders">
+                        <h3>آخر الطلبات</h3>
+                        <div id="user-orders-list">
+                            <!-- سيتم تعبئتها بطلبات المستخدم -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة طلباتي -->
+        <section id="orders" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">طلباتي</h2>
+                <div id="orders-list">
+                    <!-- سيتم تعبئتها بجميع طلبات المستخدم -->
+                </div>
+            </div>
+        </section>
+
+     <!-- ✅ جديد: صفحة طلباتي المحسنة -->
+<section id="orders" class="page hidden">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 class="section-title">
+                <i class="fas fa-shopping-cart"></i> طلباتي
+            </h2>
+            <p style="color: #6b7280; margin-top: 0.5rem;">عرض جميع طلباتك السابقة وتتبع حالتها</p>
+        </div>
+        
+        <div id="orders-list">
+            <!-- سيتم تعبئتها بالطلبات -->
+        </div>
+    </div>
+</section>
+
+<!-- ✅ جديد: صفحة رسائلي المحسنة -->
+<section id="my-messages" class="page hidden">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 class="section-title">
+                <i class="fas fa-envelope"></i> رسائلي
+            </h2>
+            <p style="color: #6b7280; margin-top: 0.5rem;">عرض جميع رسائلك وردود الإدارة</p>
+        </div>
+        
+        <div class="messages-container">
+            <div id="messages-list">
+                <!-- سيتم تعبئتها بالرسائل -->
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- الصفحة الرئيسية -->
+        <section id="home" class="page">
+            <div class="hero">
+                <h1>اكتشف عالم الإبداع والسحر</h1>
+                <p>منتجات فريدة تثير الإعجاب وتخلق الذكريات</p>
+                <a href="#" class="btn" onclick="showPage('category-page', 'gifts')">تسوق الآن</a>
+            </div>
+
+            <div class="container">
+                <h2 class="section-title">الفئات</h2>
+                <div class="category-grid">
+                    <div class="category-card" onclick="showPage('category-page', 'clothing')">
+                        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="ملابس">
+                        <h3>ملابس</h3>
+                    </div>
+                    <div class="category-card" onclick="showPage('category-page', 'accessories')">
+                        <img src="https://images.unsplash.com/photo-1594223274512-ad4803739b7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="إكسسوارات">
+                        <h3>إكسسوارات</h3>
+                    </div>
+                    <div class="category-card" onclick="showPage('category-page', 'toys')">
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="ألعاب">
+                        <h3>ألعاب</h3>
+                    </div>
+                    <div class="category-card" onclick="showPage('category-page', 'gifts')">
+                        <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="هدايا">
+                        <h3>هدايا</h3>
+                    </div>
+                </div>
+
+                <h2 class="section-title">المنتجات المميزة</h2>
+                <div class="products-grid" id="featured-products">
+                    <!-- سيتم تعبئتها بالمنتجات المميزة -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الفئة -->
+        <section id="category-page" class="page hidden">
+            <div class="container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <button class="btn btn-light" onclick="goBackToCategory()">
+                        <i class="fas fa-arrow-right"></i> العودة
+                    </button>
+                    <h2 id="category-title" class="section-title">الفئة</h2>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>السعر:</label>
+                        <input type="range" id="price-slider" min="0" max="1000" value="1000" class="price-slider">
+                        <div id="price-range">0 - 1000 ر.س</div>
+                    </div>
+                    <div class="filter-group" id="filter-colors">
+                        <label>اللون:</label>
+                        <div class="color-options">
+                            <div class="color-option" data-color="أزرق" style="background:#3b82f6;"></div>
+                            <div class="color-option" data-color="أبيض" style="background:#f1f5f9;"></div>
+                            <div class="color-option" data-color="أسود" style="background:#000;"></div>
+                            <div class="color-option" data-color="وردي" style="background:#ec4899;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="products-grid" id="category-products">
+                    <!-- سيتم تعبئتها بمنتجات الفئة -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المنتج -->
+        <section id="product-page" class="page hidden">
+            <div class="container">
+                <button class="btn btn-light" onclick="goBackToCategory()" style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <div id="product-detail-content">
+                    <!-- سيتم تعبئتها بتفاصيل المنتج -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة العربة -->
+        <section id="cart" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">سلة التسوق</h2>
+                <div id="cart-items">
+                    <!-- سيتم تعبئتها بعناصر العربة -->
+                </div>
+                <div class="total-section">
+                    <h3>المجموع: <span id="cart-total">0 ر.س</span></h3>
+                    <button class="checkout-btn" onclick="showPage('checkout')">إتمام الطلب</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المفضلة -->
+        <section id="favorites" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">المفضلة</h2>
+                <div id="favorites-items">
+                    <!-- سيتم تعبئتها بالمنتجات المفضلة -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة إتمام الطلب -->
+        <section id="checkout" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">إتمام الطلب</h2>
+                
+                <!-- ⭐ جديد: تحذير للمستخدم غير المسجل -->
+                <div id="guest-checkout-warning" class="alert alert-warning hidden">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>ملاحظة:</strong> أنت لم تسجل الدخول. 
+                        <a href="#" onclick="showPage('login')" style="margin-right: 0.5rem;">سجل الدخول</a> 
+                        أو 
+                        <a href="#" onclick="showPage('register')" style="margin-right: 0.5rem;">أنشئ حساب</a>
+                        لحفظ طلباتك وتتبعها بسهولة.
+                    </div>
+                </div>
+
+                <div class="delivery-form">
+                    <h3>معلومات التوصيل</h3>
+                    <input type="text" id="full-name" placeholder="الاسم الكامل" required>
+                    <input type="tel" id="phone" placeholder="رقم الهاتف" required>
+                    <input type="text" id="address" placeholder="العنوان التفصيلي" required>
+                    <input type="text" id="city" placeholder="المدينة" required>
+                    
+                    <h3 style="margin-top: 2rem;">طريقة الدفع</h3>
+                    <div class="payment-methods">
+                        <div class="payment-option" data-method="bank">
+                            <i class="fas fa-university"></i>
+                            <p>التحويل البنكي</p>
+                        </div>
+                        <div class="payment-option" data-method="card">
+                            <i class="fas fa-credit-card"></i>
+                            <p>البطاقة الإئتمانية</p>
+                        </div>
+                        <div class="payment-option active" data-method="cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <p>الدفع عند الاستلام</p>
+                        </div>
+                    </div>
+                    
+                    <button class="checkout-btn" onclick="submitOrder()">تأكيد الطلب</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة تأكيد التوصيل -->
+        <section id="delivery-confirmation" class="page hidden">
+            <div class="container delivery-confirmation-page">
+                <div class="confirmation-icon">🎉</div>
+                <h1 class="confirmation-title">تم تأكيد طلبك بنجاح!</h1>
+                <p class="confirmation-subtitle">شكراً لثقتك بنا. سنقوم بتجهيز طلبك وشحنه في أقرب وقت ممكن.</p>
+                
+                <div class="confirmation-details">
+                    <h3>تفاصيل الطلب</h3>
+                    <div id="order-confirmation-details">
+                        <!-- سيتم تعبئتها بتفاصيل الطلب -->
+                    </div>
+                    <p>سيتم التواصل معك على الرقم المقدم لتأكيد موعد التوصيل.</p>
+                    <p>وقت التوصيل المتوقع: 2-3 أيام عمل</p>
+                </div>
+                
+                <div class="confirmation-actions">
+                    <a href="#" class="btn" onclick="showPage('home')">العودة إلى الرئيسية</a>
+                    <a href="#" class="btn btn-outline" onclick="showPage('orders')">تتبع طلباتي</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة اتصل بنا -->
+        <section id="contact" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">اتصل بنا</h2>
+                
+                <!-- ⭐ جديد: رسالة للمستخدم المسجل -->
+                <div id="user-contact-info" class="alert alert-info hidden">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>مرحباً <span id="contact-user-name"></span>!</strong> 
+                        تم تعبئة بياناتك تلقائياً من حسابك.
+                    </div>
+                </div>
+
+                <div class="contact-form-container">
+                    <form class="contact-form" id="contact-form">
+                        <div class="form-group">
+                            <input type="text" id="contact-name" placeholder="الاسم الكامل" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="contact-email" placeholder="البريد الإلكتروني" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="contact-phone" placeholder="رقم الهاتف (اختياري)">
+                        </div>
+                        <div class="form-group">
+                            <textarea id="contact-message" placeholder="رسالتك..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn">إرسال الرسالة</button>
+                    </form>
+                </div>
+
+                <!-- ⭐ جديد: عرض الرسائل السابقة للمستخدم المسجل -->
+                <div id="previous-messages" class="hidden">
+                    <h3 style="text-align: center; margin: 3rem 0 2rem;">رسائلك السابقة</h3>
+                    <div id="previous-messages-list">
+                        <!-- سيتم تعبئتها بالرسائل السابقة -->
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <h3 style="text-align: center; margin: 3rem 0 2rem;">الأسئلة الشائعة</h3>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>ما هي مدة التوصيل؟</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>مدة التوصيل تتراوح بين 2-5 أيام عمل حسب الموقع. في الرياض وجدة والدمام، قد تصل خلال 24-48 ساعة.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>هل يمكنني الإرجاع أو الاستبدال؟</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>نعم، يمكنك إرجاع أو استبدال المنتج خلال 14 يوم من استلامه، بشرط أن يكون بحالته الأصلية.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>ما هي طرق الدفع المتاحة؟</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>نحن نقبل الدفع نقداً عند الاستلام، التحويل البنكي، والبطاقات الائتمانية عبر منصات آمنة.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 3rem;">
+                    <a href="https://wa.me/966500000000" class="whatsapp-btn" target="_blank">
+                        <i class="fab fa-whatsapp"></i>
+                        تواصل معنا على واتساب
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة من نحن -->
+        <section id="about" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">من نحن</h2>
+                <p>مرحباً بكم في <strong>Magic Idea</strong>، وجهتكم الأولى لاكتشاف عالم من الإبداع والسحر في التسوق!</p>
+                
+                <h3>رؤيتنا</h3>
+                <p>نطمح إلى إثراء حياتكم بمنتجات فريدة ومبتكرة تلهم الإبداع وتخلق ذكريات لا تنسى.</p>
+                
+                <h3>مهمتنا</h3>
+                <p>تقديم تجربة تسوق استثنائية من خلال منتجات عالية الجودة وخدمة عملاء متميزة.</p>
+                
+                <h3>قيمنا</h3>
+                <ul>
+                    <li><strong>الإبداع:</strong> نبحث دائماً عن الأفكار الجديدة والمبتكرة</li>
+                    <li><strong>الجودة:</strong> نحرص على تقديم أفضل المنتجات</li>
+                    <li><strong>الثقة:</strong> نعمل على بناء علاقات قائمة على الصدق والشفافية</li>
+                    <li><strong>التفرد:</strong> كل منتج يحمل بصمة خاصة تميزه</li>
+                </ul>
+                
+                <h3>لماذا تختار Magic Idea؟</h3>
+                <p>نحن لا نبيع منتجات عادية، بل نقدم تجارب سحرية تثير الإعجاب وتخلق الفرح. فريقنا يبحث باستمرار عن أحدث الاتجاهات وأكثرها إبداعاً لتقديمها لكم.</p>
+            </div>
+        </section>
+
+        <!-- صفحة الخصوصية -->
+        <section id="privacy" class="page hidden">
+            <div class="container">
+                <h2 class="section-title">سياسة الخصوصية</h2>
+                <p>نحن في Magic Idea نحرص على حماية خصوصيتك وبياناتك الشخصية. هذه السياسة توضح كيف نتعامل مع معلوماتك.</p>
+                
+                <h3>المعلومات التي نجمعها</h3>
+                <ul>
+                    <li>المعلومات الشخصية (الاسم، البريد الإلكتروني، رقم الهاتف)</li>
+                    <li>عنوان التوصيل</li>
+                    <li>معلومات الدفع (يتم معالجتها بشكل آمن عبر بوابات الدفع المعتمدة)</li>
+                    <li>تاريخ الطلبات والسجل الشرائي</li>
+                </ul>
+                
+                <h3>كيف نستخدم معلوماتك</h3>
+                <p>نستخدم معلوماتك لتقديم وتحسين خدماتنا، ومعالجة الطلبات، والتواصل معكم بشأن العروض والتحديثات.</p>
+                
+                <h3>حماية المعلومات</h3>
+                <p>نستخدم تقنيات أمان متقدمة لحماية بياناتك من الوصول غير المصرح به.</p>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Magic Idea</h3>
+                    <p>اكتشف عالم الإبداع والسحر مع منتجاتنا الفريدة والمميزة.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>روابط سريعة</h3>
+                    <ul>
+                        <li><a href="#" onclick="showPage('home')">الرئيسية</a></li>
+                        <li><a href="#" onclick="showPage('about')">من نحن</a></li>
+                        <li><a href="#" onclick="showPage('contact')">اتصل بنا</a></li>
+                        <li><a href="#" onclick="showPage('privacy')">سياسة الخصوصية</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>الفئات</h3>
+                    <ul>
+                        <li><a href="#" onclick="showPage('category-page', 'clothing')">ملابس</a></li>
+                        <li><a href="#" onclick="showPage('category-page', 'accessories')">إكسسوارات</a></li>
+                        <li><a href="#" onclick="showPage('category-page', 'toys')">ألعاب</a></li>
+                        <li><a href="#" onclick="showPage('category-page', 'gifts')">هدايا</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>التواصل</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i>+773307726</li>
+                        <li><i class="fas fa-envelope"></i> ibrahim@gmail.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> اليمن، صنعاء</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magic Idea. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- تضمين ملف JavaScript -->
+    <script src="script.js"></script>
+
+    <!-- ⭐ جديد: دوال الإشعارات والرسائل -->
+    <script>
+        // إدارة الإشعارات
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('hidden');
+            
+            if (!dropdown.classList.contains('hidden')) {
+                loadNotificationDropdown();
+            }
+        }
+
+        async function loadNotificationDropdown() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/messages/notifications?limit=5`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const notificationList = document.getElementById('notification-list');
+                    if (data.notifications.length === 0) {
+                        notificationList.innerHTML = '<p style="text-align: center; padding: 1rem;">لا توجد إشعارات</p>';
+                    } else {
+                        notificationList.innerHTML = data.notifications.map(notif => `
+                            <div class="notification-item ${notif.is_read ? '' : 'unread'}">
+                                <div class="notification-title">${notif.title}</div>
+                                <div class="notification-message">${notif.message}</div>
+                                <div class="notification-time">${new Date(notif.created_at).toLocaleDateString('ar-EG')}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        async function loadAllNotifications() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/messages/notifications`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const notificationsList = document.getElementById('notifications-list');
+                    if (data.notifications.length === 0) {
+                        notificationsList.innerHTML = '<p style="text-align: center; padding: 2rem;">لا توجد إشعارات</p>';
+                    } else {
+                        notificationsList.innerHTML = data.notifications.map(notif => `
+                            <div class="notification-card ${notif.is_read ? '' : 'unread'}">
+                                <div class="notification-header">
+                                    <h4>${notif.title}</h4>
+                                    <span class="notification-date">${new Date(notif.created_at).toLocaleDateString('ar-EG')}</span>
+                                </div>
+                                <div class="notification-body">
+                                    <p>${notif.message}</p>
+                                </div>
+                                <div class="notification-footer">
+                                    <span class="notification-type">${getNotificationTypeText(notif.type)}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading all notifications:', error);
+            }
+        }
+
+        async function markAllNotificationsAsRead() {
+            if (!currentUser) return;
+            
+            try {
+                await fetch(`${API_BASE}/messages/notifications`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                
+                loadAllNotifications();
+                updateNotificationCount();
+                showNotification('تم تعيين جميع الإشعارات كمقروءة', 'success');
+            } catch (error) {
+                console.error('Error marking notifications as read:', error);
+            }
+        }
+
+        async function updateNotificationCount() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/messages/notifications/unread-count`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const countElement = document.getElementById('notification-count');
+                    if (data.unreadCount > 0) {
+                        countElement.textContent = data.unreadCount;
+                        countElement.classList.remove('hidden');
+                    } else {
+                        countElement.classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating notification count:', error);
+            }
+        }
+
+        function getNotificationTypeText(type) {
+            const types = {
+                'order_status': 'حالة الطلب',
+                'admin_message': 'رسالة إدارة',
+                'message_reply': 'رد على رسالة'
+            };
+            return types[type] || type;
+        }
+
+        // إدارة الرسائل
+        async function loadUserMessages() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/messages/contact`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const messagesList = document.getElementById('messages-list');
+                    if (data.messages.length === 0) {
+                        messagesList.innerHTML = '<p style="text-align: center; padding: 2rem;">لا توجد رسائل سابقة</p>';
+                    } else {
+                        messagesList.innerHTML = data.messages.map(msg => `
+                            <div class="message-card">
+                                <div class="message-header">
+                                    <h4>رسالة بتاريخ ${new Date(msg.created_at).toLocaleDateString('ar-EG')}</h4>
+                                    <span class="message-status ${msg.status}">${getMessageStatusText(msg.status)}</span>
+                                </div>
+                                <div class="message-body">
+                                    <p><strong>الرسالة:</strong> ${msg.message}</p>
+                                </div>
+                                ${msg.admin_reply ? `
+                                <div class="message-reply">
+                                    <h5>رد الإدارة:</h5>
+                                    <p>${msg.admin_reply}</p>
+                                    <small>تم الرد في: ${new Date(msg.replied_at).toLocaleDateString('ar-EG')}</small>
+                                </div>
+                                ` : ''}
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user messages:', error);
+            }
+        }
+
+        function getMessageStatusText(status) {
+            const statuses = {
+                'new': 'جديدة',
+                'replied': 'تم الرد',
+                'closed': 'مغلقة'
+            };
+            return statuses[status] || status;
+        }
+
+        // إخفاء القوائم المنسدلة عند النقر خارجها
+        document.addEventListener('click', function(event) {
+            const notificationDropdown = document.getElementById('notification-dropdown');
+            const userMenu = document.querySelector('.user-menu');
+            
+            if (!event.target.closest('.notification-dropdown') && !event.target.closest('.fa-bell')) {
+                notificationDropdown.classList.add('hidden');
+            }
+            
+            if (!event.target.closest('.user-menu') && !event.target.closest('#user-name')) {
+                document.querySelector('.user-dropdown').classList.add('hidden');
+            }
+        });
+
+        // تحديث عد الإشعارات بانتظام
+        setInterval(updateNotificationCount, 30000); // كل 30 ثانية
+
+    </script>
+
+    <!-- دالة الإشعارات الأساسية -->
+    <script>
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            if (!notification) return;
+
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
